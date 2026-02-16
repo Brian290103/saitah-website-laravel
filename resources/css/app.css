@@ -1,0 +1,169 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap'); */
+/* @import url('https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,100..900;1,100..900&display=swap'); */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+    font-family: Quicksand;
+    src: url("/fonts/Quicksand.ttf");
+}
+
+@font-face {
+    font-family: Exo;
+    src: url("/fonts/Exo.ttf");
+}
+@font-face {
+    font-family: Poppins;
+    src: url("/fonts/Poppins.ttf");
+}
+@font-face {
+    font-family: Sacramento;
+    src: url("/fonts/Sacramento.ttf");
+}
+@font-face {
+    font-family: Stalemate;
+    src: url("/fonts/Stalemate.ttf");
+}
+@font-face {
+    font-family: Nunito;
+    src: url("/fonts/Nunito.ttf");
+}
+
+@layer base {
+    :root {
+        --background: 0 0% 100%;
+        --foreground: 240 10% 3.9%;
+        --card: 0 0% 100%;
+        --card-foreground: 240 10% 3.9%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 240 10% 3.9%;
+        --primary: 346.8 77.2% 49.8%;
+        --primary-foreground: 355.7 100% 97.3%;
+        --secondary: 240 4.8% 95.9%;
+        --secondary-foreground: 240 5.9% 10%;
+        --muted: 240 4.8% 95.9%;
+        --muted-foreground: 240 3.8% 46.1%;
+        --accent: 240 4.8% 95.9%;
+        --accent-foreground: 240 5.9% 10%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 240 5.9% 90%;
+        --input: 240 5.9% 90%;
+        --ring: 346.8 77.2% 49.8%;
+        --radius: 1rem;
+    }
+
+    .dark {
+        --background: 20 14.3% 4.1%;
+        --foreground: 0 0% 95%;
+        --card: 24 9.8% 10%;
+        --card-foreground: 0 0% 95%;
+        --popover: 0 0% 9%;
+        --popover-foreground: 0 0% 95%;
+        --primary: 346.8 77.2% 49.8%;
+        --primary-foreground: 355.7 100% 97.3%;
+        --secondary: 240 3.7% 15.9%;
+        --secondary-foreground: 0 0% 98%;
+        --muted: 0 0% 15%;
+        --muted-foreground: 240 5% 64.9%;
+        --accent: 12 6.5% 15.1%;
+        --accent-foreground: 0 0% 98%;
+        --destructive: 0 62.8% 30.6%;
+        --destructive-foreground: 0 85.7% 97.3%;
+        --border: 240 3.7% 15.9%;
+        --input: 240 3.7% 15.9%;
+        --ring: 346.8 77.2% 49.8%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border scrollbar-thin scrollbar-track-white scrollbar-thumb-primary dark:scrollbar-track-black;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+body {
+    @apply font-display selection:!text-background dark:selection:!text-foreground selection:!bg-primary;
+}
+
+@layer components {
+    .bg-gradient1 {
+        /* @apply from-gold_dark to-gold_light bg-gradient-to-b; */
+    }
+}
+
+.gallery {
+    -webkit-column-count: 3;
+    -moz-column-count: 3;
+    column-count: 3;
+}
+
+.gallery img {
+    -webkit-transition: all 350ms ease;
+    transition: all 350ms ease;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.gallery img:hover {
+    filter: opacity(0.8);
+    z-index: 1;
+}
+
+.ql-clipboard,
+.ql-hidden {
+    @apply hidden;
+}
+
+iframe {
+    @apply w-full h-[400px];
+}
+
+@media (max-width: 991px) {
+    .gallery {
+        -webkit-column-count: 2;
+        -moz-column-count: 2;
+        column-count: 2;
+    }
+}
+
+@media (max-width: 480px) {
+    .gallery {
+        -webkit-column-count: 1;
+        -moz-column-count: 1;
+        column-count: 1;
+    }
+}
+
+pre {
+    @apply w-full overflow-x-auto !text-foreground border  !p-0 dark:!bg-white dark:!text-background;
+}
+
+code {
+    @apply m-0 min-h-fit scrollbar-none selection:bg-primary dark:bg-slate-100 selection:!text-white dark:selection:text-foreground;
+}
+
+/* .prose img {
+    @apply max-h-[400px] mx-auto;
+} */
+.ce-code__textarea {
+    @apply !min-h-fit scrollbar-track-transparent;
+}
+
+.prose path {
+    @apply dark:!fill-muted-foreground;
+}
+
+/* iframe,
+figure {
+    @apply !max-h-fit !h-full !w-full;
+}
+iframe {
+    @apply !max-h-fit !h-full !w-full;
+} */

@@ -1,0 +1,222 @@
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Folder, Loader2, Plus, Send, Trash } from "lucide-react";
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form.jsx";
+import React, { useEffect, useState } from "react";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { router, usePage } from "@inertiajs/react";
+
+import { Button } from "@/components/ui/button.jsx";
+import { Input } from "@/components/ui/input.jsx";
+import { Separator } from "@/components/ui/separator";
+import { getAppName } from "@/lib/utils";
+import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const formSchema = z.object({
+    name: z.string({ required_error: "Required" }).min(2, {
+        message: "Must be 2 or more characters long",
+    }),
+});
+
+const FolderForm = ({ data }) => {
+    const { folders } = usePage().props;
+    console.log(folders);
+
+    const [loading, setLoading] = useState(false);
+
+    // 1. Define your form.
+    const form = useForm({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            name: data ? data.name : "",
+        },
+    });
+
+    // 2. Define a submit handler.
+    async function onSubmit(values) {
+        try {
+            setLoading(true);
+
+            let response;
+
+            data
+                ? (response = await axios.post(
+                      `/admin/media/folder/${data.id}/update`,
+                      values
+                  ))
+                : (response = await axios.post(
+                      `/admin/media/folder/store`,
+                      values
+                  ));
+
+            if (response.data.success) {
+                router.visit(route("admin.media"));
+                form.reset();
+            }
+
+            response.data.success
+                ? toast.success(getAppName(), {
+                      description: response.data.message,
+                  })
+                : toast.error(getAppName(), {
+                      description: response.data.message,
+                  });
+        } catch (err) {
+            // console.log(err)
+            toast.error(getAppName(), {
+                description: err.response.data.message,
+            });
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const handleDelete = async (id) => {
+        try {
+            const response = await axios.delete(
+                `/admin/media/folder/delete/${id}`
+            );
+
+            if (response?.data?.success) {
+                // router.reload();
+                router.visit(route("admin.media"));
+            }
+
+            response.data.success
+                ? toast.success(getAppName(), {
+                      description: response.data.message,
+                  })
+                : toast.error(getAppName(), {
+                      description: response.data.message,
+                  });
+        } catch (error) {
+            console.error("Error:", error);
+            toast.error("An unexpected error occurred.");
+        }
+    };
+
+    return (
+        <div className={"py-5"}>
+            <Form {...form}>
+                <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-3"
+                >
+                    <div className="">
+                        <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Folder Name</FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder="Lorem ipsum"
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+
+                    <Separator />
+
+                    <div className="flex items-center justify-end gap-2">
+                        {data && (
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button
+                                        disabled={loading}
+                                        type="button"
+                                        variant="outline"
+                                    >
+                                        {loading ? (
+                                            <>
+                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Trash className="h-4 w-4" />
+                                            </>
+                                        )}
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>
+                                            Delete Asset
+                                        </AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>
+                                            Cancel
+                                        </AlertDialogCancel>
+                                        <AlertDialogAction asChild>
+                                            <Button
+                                                onClick={() =>
+                                                    handleDelete(data.id)
+                                                }
+                                                variant="destructive"
+                                            >
+                                                Delete{" "}
+                                            </Button>
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        )}
+                        <Button
+                            disabled={loading}
+                            type="submit"
+                            variant="default"
+                        >
+                            {loading ? (
+                                <>
+                                    {data ? " Updating..." : " Submitting..."}
+                                    <Loader2 className="ms-2 h-4 w-4 animate-spin" />
+                                </>
+                            ) : (
+                                <>
+                                    {data ? "Update" : "Submit"}
+                                    <Send className="ms-2 h-4 w-4" />
+                                </>
+                            )}
+                        </Button>
+                    </div>
+                </form>
+            </Form>
+        </div>
+    );
+};
+
+export default FolderForm;
